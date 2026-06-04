@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}NEXUSCORE SYSTEMS{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">◆</span>
+        <div>
+          <h1>NEXUSCORE SYSTEMS</h1>
+          <p class="tagline">Logística &amp; Optimización de Talento</p>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="#modulo-transporte">Transporte</a>
+        <a href="#modulo-asignacion">Asignación</a>
+        <a href="#modulo-integracion">Integración IA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p>NEXUSCORE SYSTEMS &copy; 2026 — Investigación de Operaciones | Uso Corporativo</p>
+  </footer>
+
+  {% block scripts %}{% endblock %}
+</body>
+</html>
