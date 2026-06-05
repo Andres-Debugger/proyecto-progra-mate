@@ -9,21 +9,30 @@ from __future__ import annotations
 import os
 from typing import Any
 
-from groq import Groq
+try:
+    from groq import Groq  # type: ignore
+except Exception:
+    Groq = None  # type: ignore
 
 
 class GroqAnalysisService:
-    """Encapsula la comunicación con Groq y la construcción del prompt dinámico."""
+    """Encapsula la comunicación con Groq y la construcción del prompt dinámico.
+
+    Si la librería `groq` o la variable de entorno no están disponibles,
+    proporciona un analizador offline que genera un resumen heurístico.
+    """
 
     MODEL_ID = "llama3-8b-8192"
 
     def __init__(self, api_key: str | None = None) -> None:
         self.api_key = api_key or os.environ.get("GROQ_API_KEY", "")
-        if not self.api_key:
-            raise ValueError(
-                "GROQ_API_KEY no configurada. Defínala en .env o variables de entorno."
-            )
-        self._client = Groq(api_key=self.api_key)
+        self._offline = False
+        if Groq is None or not self.api_key:
+            # Modo offline: no requiere dependencias ni clave
+            self._offline = True
+            self._client = None
+        else:
+            self._client = Groq(api_key=self.api_key)
 
     def build_coo_prompt(
         self,
@@ -106,24 +115,76 @@ Asignación óptima:
             assignment_data,
             assignment_solution,
         )
-        response = self._client.chat.completions.create(
-            model=self.MODEL_ID,
-            messages=[
-                {
-                    "role": "system",
-                    "content": (
-                        "Eres un COO experto en logística y gestión de talento tech. "
-                        "Responde siempre en español con tono profesional."
-                    ),
-                },
-                {"role": "user", "content": prompt},
-            ],
-            temperature=0.4,
-            max_tokens=1200,
-        )
-        content = response.choices[0].message.content or ""
+        if not self._offline and self._client is not None:
+            response = self._client.chat.completions.create(
+                model=self.MODEL_ID,
+                messages=[
+                    {
+                        "role": "system",
+                        "content": (
+                            "Eres un COO experto en logística y gestión de talento tech. "
+                            "Responde siempre en español con tono profesional."
+                        ),
+                    },
+                    {"role": "user", "content": prompt},
+                ],
+                temperature=0.4,
+                max_tokens=1200,
+            )
+            content = response.choices[0].message.content or ""
+            return {
+                "analysis": content,
+                "model": self.MODEL_ID,
+                "prompt_preview": prompt[:500] + "...",
+            }
+
+        # --- Modo offline: generar análisis heurístico simple ---
+        lines: list[str] = []
+        # Transporte: revisar asignaciones y costos
+        total_cost = transport_solution.get("total_cost") or transport_solution.get("total_cost", 0)
+        lines.append(f"Resumen: costo total estimado = {total_cost}")
+
+        # Detectar cuellos de botella por orígenes/destinos con alta carga
+        allocs = []
+        for s in transport_solution.get("steps", []):
+            if s.get("phase") == "result" and s.get("allocations"):
+                allocs = s["allocations"]
+                break
+        if not allocs:
+            allocs = transport_solution.get("final_allocation", [])
+
+        load_by_origin = {}
+        load_by_dest = {}
+        for a in allocs:
+            o = a.get("origin")
+            d = a.get("destination")
+            q = float(a.get("quantity", 0))
+            load_by_origin[o] = load_by_origin.get(o, 0) + q
+            load_by_dest[d] = load_by_dest.get(d, 0) + q
+
+        if load_by_origin:
+            max_o = max(load_by_origin.items(), key=lambda x: x[1])
+            lines.append(f"Posible cuello de botella (origen): {max_o[0]} → carga {max_o[1]}")
+        if load_by_dest:
+            max_d = max(load_by_dest.items(), key=lambda x: x[1])
+            lines.append(f"Posible presión en destino: {max_d[0]} → carga {max_d[1]}")
+
+        # Asignación: balance de carga
+        assign_lines = []
+        total_time = assignment_solution.get("total_time") or 0
+        for a in assignment_solution.get("assignment", []):
+            assign_lines.append(f"{a.get('engineer')} → {a.get('module')}: {a.get('days')} d")
+        lines.append(f"Tiempo total mínimo (asignación): {total_time}")
+
+        # Recomendaciones simples
+        recs = []
+        recs.append("Revisar orígenes con alta carga y evaluar redistribución.")
+        recs.append("Considerar rutas alternativas con menor costo unitario.")
+        recs.append("Balancear asignaciones de trabajo entre ingenieros si hay variación significativa.")
+
+        analysis = "\n".join(lines + ["", "Recomendaciones:"] + [f"- {r}" for r in recs])
         return {
-            "analysis": content,
-            "model": self.MODEL_ID,
+            "analysis": analysis,
+            "model": "offline",
             "prompt_preview": prompt[:500] + "...",
         }

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEXUSCORE SYSTEMS</title>
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="brand">
+        <span class="brand-icon">◆</span>
+        <div>
+          <h1>NEXUSCORE SYSTEMS</h1>
+          <p class="tagline">Logística &amp; Optimización de Talento</p>
+        </div>
+      </div>
+      <nav class="main-nav">
+        <a href="#modulo-transporte">Transporte</a>
+        <a href="#modulo-asignacion">Asignación</a>
+        <a href="#modulo-integracion">Integración IA</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+<!-- ===================== MÓDULO 1: TRANSPORTE ===================== -->
+<section id="modulo-transporte" class="module-card">
+  <div class="module-header">
+    <span class="module-badge">Módulo 1</span>
+    <h2>Transporte — Cadena de Suministro</h2>
+    <p>Problema de transporte con balanceo automático, VAM y MODI paso a paso.</p>
+  </div>
+
+  <div class="toolbar">
+    <div class="dim-controls">
+      <label>Orígenes (m):
+        <input type="number" id="transport-m" min="1" max="10" value="3" />
+      </label>
+      <label>Destinos (n):
+        <input type="number" id="transport-n" min="1" max="10" value="4" />
+      </label>
+      <button type="button" id="btn-build-transport" class="btn btn-secondary">Generar matriz</button>
+    </div>
+    <button type="button" id="btn-default-transport" class="btn btn-outline">Cargar datos por defecto</button>
+    <button type="button" id="btn-solve-transport" class="btn btn-primary">Resolver transporte</button>
+  </div>
+
+  <div id="transport-balance" class="balance-panel" aria-live="polite">
+    <span class="balance-label">Balance:</span>
+    <span id="balance-supply">Oferta: 0</span>
+    <span id="balance-demand">Demanda: 0</span>
+    <span id="balance-diff" class="balance-ok">Diferencia: 0</span>
+  </div>
+
+  <div id="transport-matrix-container" class="matrix-container"></div>
+
+  <div id="transport-steps" class="steps-container"></div>
+  <div id="transport-result" class="result-panel hidden"></div>
+</section>
+
+<!-- ===================== MÓDULO 2: ASIGNACIÓN ===================== -->
+<section id="modulo-asignacion" class="module-card">
+  <div class="module-header">
+    <span class="module-badge">Módulo 2</span>
+    <h2>Asignación — Gestión de Talento</h2>
+    <p>Matriz N×N interactiva y Método Húngaro con pasos geométricos y algebraicos.</p>
+  </div>
+
+  <div class="toolbar">
+    <label>Tamaño N:
+      <input type="number" id="assignment-n" min="2" max="8" value="4" />
+    </label>
+    <button type="button" id="btn-build-assignment" class="btn btn-secondary">Generar matriz N×N</button>
+    <button type="button" id="btn-default-assignment" class="btn btn-outline">Cargar datos por defecto</button>
+    <button type="button" id="btn-solve-assignment" class="btn btn-primary">Resolver (Húngaro)</button>
+  </div>
+
+  <div id="assignment-matrix-container" class="matrix-container"></div>
+
+  <div id="assignment-steps" class="steps-container"></div>
+  <div id="assignment-result" class="result-panel hidden"></div>
+</section>
+
+<!-- ===================== MÓDULO 3: INTEGRACIÓN ===================== -->
+<section id="modulo-integracion" class="module-card">
+  <div class="module-header">
+    <span class="module-badge">Módulo 3</span>
+    <h2>Integración Groq &amp; Exportación PDF</h2>
+    <p>Análisis ejecutivo COO vía IA y reporte formal descargable.</p>
+  </div>
+
+  <div class="toolbar integration-toolbar">
+    <button type="button" id="btn-analyze" class="btn btn-accent" disabled>
+      Optimizar y Analizar
+    </button>
+    <button type="button" id="btn-export-pdf" class="btn btn-primary" disabled>
+      Exportar PDF
+    </button>
+  </div>
+
+  <div id="groq-status" class="status-msg hidden"></div>
+  <article id="groq-analysis" class="analysis-panel hidden">
+    <h3>Informe del Director de Operaciones (IA)</h3>
+    <div id="groq-content" class="analysis-content"></div>
+  </article>
+</section>
+  </main>
+
+  <footer class="site-footer">
+    <p>NEXUSCORE SYSTEMS &copy; 2026 — Investigación de Operaciones | Uso Corporativo</p>
+  </footer>
+
+<script src="/static/js/transport.js"></script>
+<script src="/static/js/assignment.js"></script>
+<script src="/static/js/integration.js"></script>
+</body>
+</html>
